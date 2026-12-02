@@ -1,0 +1,261 @@
+{
+  "name": "Enrich Company Domains via Apify LeadPulse & Draft Personalized Gmail Outreach",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "## 🚀 LeadPulse B2B Outbound Pipeline\n**What this workflow does:**\n1. Reads raw company domains (from Google Sheets, CRM, or manual input).\n2. Starts an async enrichment run on **Apify (`leadpulse-labs/leadpulse-b2b-enricher`)**.\n3. Polls run status politely until `SUCCEEDED`, then fetches enriched dataset items.\n4. Filters for qualified `HOT` / `WARM` leads with verified public business emails.\n5. Creates ready-to-review **Gmail Drafts** using each prospect's detected tech-stack/DMARC icebreaker.",
+        "height": 240,
+        "width": 420,
+        "color": 4
+      },
+      "id": "c1f40f90-2001-4a91-9001-000000000001",
+      "name": "Sticky Note: Overview",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [180, 40]
+    },
+    {
+      "parameters": {
+        "content": "## 🔑 Setup Instructions (2 Mins)\n1. Create a free Apify account ($5/mo free credit included) and copy your Personal API Token from **Settings -> API & Integrations**.\n2. In the 3 **Apify HTTP Request** nodes below, select **Header Auth** credential:\n   - **Name:** `Authorization`\n   - **Value:** `Bearer YOUR_APIFY_API_TOKEN`\n3. Connect your **Gmail OAuth2** credential in the final node to save drafts automatically.",
+        "height": 240,
+        "width": 440,
+        "color": 5
+      },
+      "id": "c1f40f90-2001-4a91-9001-000000000002",
+      "name": "Sticky Note: Credentials Setup",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [640, 40]
+    },
+    {
+      "parameters": {},
+      "id": "c1f40f90-2001-4a91-9001-000000000003",
+      "name": "Manual Trigger",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [200, 360]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "domains-list",
+              "name": "domains",
+              "value": "=[\"cal.com\", \"linear.app\", \"framer.com\", \"allbirds.com\"]",
+              "type": "array"
+            }
+          ]
+        }
+      },
+      "id": "c1f40f90-2001-4a91-9001-000000000004",
+      "name": "Set Target Company Domains",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [420, 360]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.apify.com/v2/acts/leadpulse-labs~leadpulse-b2b-enricher/runs",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"domains\": {{ JSON.stringify($json.domains) }},\n  \"maxPagesPerDomain\": 3,\n  \"includeDnsIntel\": true,\n  \"includeBuyingSignals\": true\n}",
+        "options": {}
+      },
+      "id": "c1f40f90-2001-4a91-9001-000000000005",
+      "name": "Apify: Start LeadPulse Enrichment Run",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [660, 360]
+    },
+    {
+      "parameters": {
+        "amount": 6,
+        "unit": "seconds"
+      },
+      "id": "c1f40f90-2001-4a91-9001-000000000006",
+      "name": "Wait 6s for Crawl Completion",
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [900, 360]
+    },
+    {
+      "parameters": {
+        "method": "GET",
+        "url": "=https://api.apify.com/v2/actor-runs/{{ $json.data.id }}",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "options": {}
+      },
+      "id": "c1f40f90-2001-4a91-9001-000000000007",
+      "name": "Apify: Check Actor Run Status",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [1120, 360]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict"
+          },
+          "conditions": [
+            {
+              "id": "status-check",
+              "leftValue": "={{ $json.data.status }}",
+              "rightValue": "SUCCEEDED",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        }
+      },
+      "id": "c1f40f90-2001-4a91-9001-000000000008",
+      "name": "Has Run Succeeded?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [1340, 360]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict"
+          },
+          "conditions": [
+            {
+              "id": "running-check",
+              "leftValue": "={{ $json.data.status }}",
+              "rightValue": "RUNNING",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        }
+      },
+      "id": "c1f40f90-2001-4a91-9001-000000000009",
+      "name": "Still Running?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [1340, 560]
+    },
+    {
+      "parameters": {
+        "method": "GET",
+        "url": "=https://api.apify.com/v2/datasets/{{ $json.data.defaultDatasetId }}/items?format=json&clean=true",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "options": {}
+      },
+      "id": "c1f40f90-2001-4a91-9001-000000000010",
+      "name": "Apify: Fetch Enriched Leads Dataset",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [1580, 340]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict"
+          },
+          "conditions": [
+            {
+              "id": "has-best-email",
+              "leftValue": "={{ $json.bestEmail }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty",
+                "singleValue": true
+              }
+            },
+            {
+              "id": "min-score-filter",
+              "leftValue": "={{ $json.leadScore }}",
+              "rightValue": 60,
+              "operator": {
+                "type": "number",
+                "operation": "gte"
+              }
+            }
+          ],
+          "combinator": "and"
+        }
+      },
+      "id": "c1f40f90-2001-4a91-9001-000000000011",
+      "name": "Filter HOT & WARM Leads With Email",
+      "type": "n8n-nodes-base.filter",
+      "typeVersion": 2,
+      "position": [1820, 340]
+    },
+    {
+      "parameters": {
+        "resource": "draft",
+        "subject": "=Quick question re: {{ $json.companyName }} ({{ $json.domain }})",
+        "message": "={{ $json.suggestedIcebreaker }}\n\n{{ $json.primaryPitchAngle }}\n\nWould you be open to a quick 10-minute chat next week?",
+        "options": {
+          "sendTo": "={{ $json.bestEmail }}"
+        }
+      },
+      "id": "c1f40f90-2001-4a91-9001-000000000012",
+      "name": "Gmail: Create Personalized Outreach Draft",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [2060, 340]
+    }
+  ],
+  "connections": {
+    "Manual Trigger": {
+      "main": [[{ "node": "Set Target Company Domains", "type": "main", "index": 0 }]]
+    },
+    "Set Target Company Domains": {
+      "main": [[{ "node": "Apify: Start LeadPulse Enrichment Run", "type": "main", "index": 0 }]]
+    },
+    "Apify: Start LeadPulse Enrichment Run": {
+      "main": [[{ "node": "Wait 6s for Crawl Completion", "type": "main", "index": 0 }]]
+    },
+    "Wait 6s for Crawl Completion": {
+      "main": [[{ "node": "Apify: Check Actor Run Status", "type": "main", "index": 0 }]]
+    },
+    "Apify: Check Actor Run Status": {
+      "main": [[{ "node": "Has Run Succeeded?", "type": "main", "index": 0 }]]
+    },
+    "Has Run Succeeded?": {
+      "main": [
+        [{ "node": "Apify: Fetch Enriched Leads Dataset", "type": "main", "index": 0 }],
+        [{ "node": "Still Running?", "type": "main", "index": 0 }]
+      ]
+    },
+    "Still Running?": {
+      "main": [
+        [{ "node": "Wait 6s for Crawl Completion", "type": "main", "index": 0 }],
+        []
+      ]
+    },
+    "Apify: Fetch Enriched Leads Dataset": {
+      "main": [[{ "node": "Filter HOT & WARM Leads With Email", "type": "main", "index": 0 }]]
+    },
+    "Filter HOT & WARM Leads With Email": {
+      "main": [[{ "node": "Gmail: Create Personalized Outreach Draft", "type": "main", "index": 0 }]]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  }
+}

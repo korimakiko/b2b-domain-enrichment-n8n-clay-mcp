@@ -1,0 +1,10 @@
+{
+  "mcpServers": {
+    "leadpulse-b2b-enricher": {
+      "url": "https://mcp.apify.com/?actors=leadpulse-labs/leadpulse-b2b-enricher",
+      "headers": {
+        "Authorization": "Bearer YOUR_APIFY_API_TOKEN"
+      }
+    }
+  }
+}

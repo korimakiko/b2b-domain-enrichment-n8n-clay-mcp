@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>LeadPulse B2B — Domain Email Finder, DMARC, 75+ Tech Stack & Buying Signals API</title>
+  <meta name="description" content="Enrich company domains with ranked B2B emails, live DNS MX/SPF/DMARC security posture, 75+ tech-stack & ad-pixel signatures, and cold email icebreakers. Plug into Clay.com, n8n, Google Sheets, or Claude/Cursor MCP." />
+  <meta property="og:title" content="LeadPulse B2B — Domain Email, DMARC & 75+ Tech-Stack Enricher" />
+  <meta property="og:description" content="~$0.008 per valid domain ($0 on dead domains). Drop-in HTTP recipes for Clay.com, n8n, Make, Python, and AI Agents via Apify MCP." />
+  <meta property="og:type" content="website" />
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "SoftwareApplication",
+    "name": "LeadPulse B2B Domain Enricher",
+    "applicationCategory": "BusinessApplication",
+    "operatingSystem": "Cloud, Web, Google Sheets, n8n, Clay, MCP",
+    "url": "https://apify.com/leadpulse-labs/leadpulse-b2b-enricher",
+    "author": {
+      "@type": "Organization",
+      "name": "LeadPulse Labs"
+    },
+    "offers": {
+      "@type": "Offer",
+      "price": "0.006",
+      "priceCurrency": "USD",
+      "description": "Pay-per-event: $0.006 per valid enriched domain ($0 for dead or unreachable domains). Includes ~600 free domains/month via Apify free credit."
+    }
+  }
+  </script>
+  <style>
+    :root {
+      --bg: #0b1020;
+      --card: #131b33;
+      --border: #253259;
+      --text: #eef2ff;
+      --muted: #9aa7cc;
+      --accent: #38bdf8;
+      --green: #22c55e;
+      --code-bg: #070b17;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      background: radial-gradient(circle at top, #152244 0%, var(--bg) 55%);
+      color: var(--text);
+      line-height: 1.6;
+    }
+    .wrap { max-width: 1020px; margin: 0 auto; padding: 48px 20px 80px; }
+    .badge {
+      display: inline-block;
+      padding: 5px 12px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      background: rgba(56, 189, 248, 0.14);
+      color: var(--accent);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      margin-bottom: 16px;
+    }
+    h1 {
+      font-size: clamp(28px, 4.4vw, 46px);
+      line-height: 1.15;
+      margin: 0 0 16px;
+      letter-spacing: -0.02em;
+    }
+    .sub {
+      font-size: 18px;
+      color: var(--muted);
+      max-width: 760px;
+      margin: 0 0 28px;
+    }
+    .cta-row { display: flex; flex-wrap: wrap; gap: 12px; margin-bottom: 42px; }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 13px 22px;
+      border-radius: 10px;
+      font-weight: 600;
+      font-size: 15px;
+      text-decoration: none;
+      transition: transform 0.12s ease;
+    }
+    .btn:hover { transform: translateY(-1px); }
+    .btn-primary { background: var(--green); color: #052e16; }
+    .btn-secondary { background: var(--card); color: var(--text); border: 1px solid var(--border); }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 16px;
+      margin-bottom: 40px;
+    }
+    .stat {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 18px 20px;
+    }
+    .stat strong { display: block; font-size: 24px; color: #fff; margin-bottom: 4px; }
+    .stat span { font-size: 13px; color: var(--muted); }
+    .panel {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 24px;
+      margin-bottom: 28px;
+    }
+    .tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
+    .tab {
+      background: var(--code-bg);
+      color: var(--muted);
+      border: 1px solid var(--border);
+      padding: 8px 14px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 13px;
+      font-weight: 600;
+    }
+    .tab.active { background: rgba(56, 189, 248, 0.18); color: #fff; border-color: var(--accent); }
+    pre {
+      background: var(--code-bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 16px;
+      overflow-x: auto;
+      font-size: 13px;
+      color: #dbeafe;
+      margin: 0;
+    }
+    .copy-bar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+    .copy-btn {
+      background: #1e293b;
+      color: #e2e8f0;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 6px 12px;
+      cursor: pointer;
+      font-size: 12px;
+    }
+    footer { margin-top: 48px; color: var(--muted); font-size: 13px; text-align: center; }
+    footer a { color: var(--accent); }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="badge">LeadPulse Labs · Live on Apify Store + MCP Server</div>
+    <h1>Enrich B2B Domains With Emails, DMARC, 75+ Ad Pixels &amp; Cold Outreach Icebreakers</h1>
+    <p class="sub">
+      Pure-HTTP + DNS intelligence engine built for <strong>Clay.com HTTP columns</strong>, <strong>n8n / Make workflows</strong>, <strong>Google Sheets™</strong>, and <strong>Claude / Cursor MCP agents</strong>. Dead or parked domains cost <strong>$0</strong>.
+    </p>
+
+    <div class="cta-row">
+      <a class="btn btn-primary" href="https://apify.com/leadpulse-labs/leadpulse-b2b-enricher" target="_blank" rel="noopener">
+        Run Free on Apify Store (~600 Leads/Mo Free) →
+      </a>
+      <a class="btn btn-secondary" href="https://github.com/korimakiko/b2b-domain-enrichment-n8n-clay-mcp" target="_blank" rel="noopener">
+        GitHub Repo &amp; n8n Workflows (.json)
+      </a>
+    </div>
+
+    <div class="grid">
+      <div class="stat">
+        <strong>~$0.008 / lead</strong>
+        <span>All-in Pay-Per-Event (~10x cheaper than legacy Clay enrichers)</span>
+      </div>
+      <div class="stat">
+        <strong>$0 Dead Domains</strong>
+        <span>Unreachable or parked domains are never billed</span>
+      </div>
+      <div class="stat">
+        <strong>~0.8s / domain</strong>
+        <span>Probes /contact, /about, /pricing + RFC 9116 security.txt + DNS</span>
+      </div>
+      <div class="stat">
+        <strong>4 Archetypes</strong>
+        <span>Separates DTC E-Com, B2B SaaS, Agency/Local &amp; General B2B</span>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="copy-bar">
+        <strong>Copy-Paste Integration Recipes</strong>
+        <button class="copy-btn" onclick="copyCurrent()">Copy Snippet</button>
+      </div>
+      <div class="tabs">
+        <button class="tab active" onclick="showTab('clay', this)">Clay.com HTTP API</button>
+        <button class="tab" onclick="showTab('curl', this)">cURL (30s Test)</button>
+        <button class="tab" onclick="showTab('mcp', this)">Claude / Cursor MCP</button>
+        <button class="tab" onclick="showTab('python', this)">Python Quickstart</button>
+      </div>
+      <pre id="codeBox"></pre>
+    </div>
+
+    <footer>
+      Built by <strong>LeadPulse Labs</strong> ·
+      <a href="https://apify.com/leadpulse-labs/leadpulse-b2b-enricher" target="_blank" rel="noopener">Apify Store</a> ·
+      Public Web &amp; DNS Compliance (Zero CAPTCHA Bypass)
+    </footer>
+  </div>
+
+  <script>
+    const SNIPPETS = {
+      clay: `POST https://api.apify.com/v2/acts/leadpulse-labs~leadpulse-b2b-enricher/run-sync-get-dataset-items?format=json&clean=true
+Headers:
+  Authorization: Bearer YOUR_APIFY_API_TOKEN
+  Content-Type: application/json
+
+Body:
+{
+  "domains": ["{{Domain}}"],
+  "maxPagesPerDomain": 3,
+  "includeDnsIntel": true,
+  "includeBuyingSignals": true
+}
+
+Map Output Columns in Clay:
+  [0].bestEmail            -> Best Email
+  [0].emailProvider        -> MX Provider (Google Workspace / Microsoft 365)
+  [0].dmarcPolicy          -> DMARC Policy (reject / quarantine / none / missing)
+  [0].businessArchetype    -> Business Archetype
+  [0].technologies         -> Detected Tech Stack (75+ signatures)
+  [0].suggestedIcebreaker  -> Personalized 1-Line Cold Email Opener`,
+      curl: `curl -sS -X POST \\
+  "https://api.apify.com/v2/acts/leadpulse-labs~leadpulse-b2b-enricher/run-sync-get-dataset-items?format=json&clean=true" \\
+  -H "Authorization: Bearer YOUR_APIFY_API_TOKEN" \\
+  -H "Content-Type: application/json" \\
+  -d '{
+    "domains": ["cal.com", "allbirds.com", "linear.app"],
+    "maxPagesPerDomain": 3,
+    "includeDnsIntel": true,
+    "includeBuyingSignals": true
+  }'`,
+      mcp: `{
+  "mcpServers": {
+    "leadpulse-b2b-enricher": {
+      "url": "https://mcp.apify.com/?actors=leadpulse-labs/leadpulse-b2b-enricher",
+      "headers": {
+        "Authorization": "Bearer YOUR_APIFY_API_TOKEN"
+      }
+    }
+  }
+}`,
+      python: `import json, os, urllib.request
+
+req = urllib.request.Request(
+    "https://api.apify.com/v2/acts/leadpulse-labs~leadpulse-b2b-enricher/run-sync-get-dataset-items?format=json&clean=true",
+    data=json.dumps({"domains": ["cal.com", "allbirds.com", "linear.app"]}).encode(),
+    headers={"Authorization": f"Bearer {os.environ['APIFY_API_TOKEN']}", "Content-Type": "application/json"},
+    method="POST",
+)
+print(json.loads(urllib.request.urlopen(req).read().decode()))`
+    };
+
+    function showTab(key, btn) {
+      document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+      btn.classList.add('active');
+      document.getElementById('codeBox').textContent = SNIPPETS[key];
+    }
+    function copyCurrent() {
+      navigator.clipboard.writeText(document.getElementById('codeBox').textContent);
+      const b = document.querySelector('.copy-btn');
+      b.textContent = 'Copied!';
+      setTimeout(() => b.textContent = 'Copy Snippet', 1500);
+    }
+    document.getElementById('codeBox').textContent = SNIPPETS.clay;
+  </script>
+</body>
+</html>

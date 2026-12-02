@@ -1,0 +1,75 @@
+{
+  "name": "LeadPulse B2B — Fast 1-Step Sync Domain Enrichment (Emails, DMARC, Tech Stack & Icebreakers)",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "## ⚡ 1-Step Sync Domain Enrichment (Up to 30 Domains/Batch)\n1. Get your free Apify API Token ($5/mo free credit) at `https://console.apify.com/settings/integrations`.\n2. Open **Apify: Enrich Domains (Sync)** -> create **Header Auth** credential (`Name: Authorization`, `Value: Bearer YOUR_APIFY_TOKEN`).\n3. Click **Test workflow** to receive structured lead rows ready for Instantly, Smartlead, HubSpot, or Google Sheets.",
+        "height": 210,
+        "width": 520,
+        "color": 4
+      },
+      "id": "b1f40f90-3001-4a91-9001-000000000001",
+      "name": "Sticky Note: Quick Setup",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [180, 60]
+    },
+    {
+      "parameters": {},
+      "id": "b1f40f90-3001-4a91-9001-000000000002",
+      "name": "Manual Trigger",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [200, 320]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "domains-array",
+              "name": "domains",
+              "value": "=[\"cal.com\", \"allbirds.com\", \"linear.app\"]",
+              "type": "array"
+            }
+          ]
+        }
+      },
+      "id": "b1f40f90-3001-4a91-9001-000000000003",
+      "name": "Target Company Domains",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [420, 320]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.apify.com/v2/acts/leadpulse-labs~leadpulse-b2b-enricher/run-sync-get-dataset-items?format=json&clean=true",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"domains\": {{ JSON.stringify($json.domains) }},\n  \"maxPagesPerDomain\": 3,\n  \"includeDnsIntel\": true,\n  \"includeBuyingSignals\": true\n}",
+        "options": {
+          "timeout": 120000
+        }
+      },
+      "id": "b1f40f90-3001-4a91-9001-000000000004",
+      "name": "Apify: Enrich Domains (Sync)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [660, 320]
+    }
+  ],
+  "connections": {
+    "Manual Trigger": {
+      "main": [[{ "node": "Target Company Domains", "type": "main", "index": 0 }]]
+    },
+    "Target Company Domains": {
+      "main": [[{ "node": "Apify: Enrich Domains (Sync)", "type": "main", "index": 0 }]]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  }
+}

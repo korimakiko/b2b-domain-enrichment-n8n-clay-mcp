@@ -1,0 +1,99 @@
+[
+  {
+    "domain": "cal.com",
+    "companyName": "Cal.com",
+    "businessArchetype": "B2B_SAAS_TECH",
+    "leadTier": "HOT",
+    "leadScore": 82,
+    "bestEmail": "support@cal.com",
+    "bestEmailPersona": "general_contact",
+    "bestEmailConfidence": "high",
+    "emails": ["support@cal.com", "security@cal.com"],
+    "emailProvider": "Google Workspace",
+    "dmarcPolicy": "reject",
+    "spfConfigured": true,
+    "techCount": 6,
+    "technologies": [
+      "Next.js",
+      "Stripe",
+      "PostHog",
+      "Cal.com",
+      "Google Tag Manager",
+      "Intercom"
+    ],
+    "buyingSignals": [
+      {
+        "code": "MODERN_PLG_SAAS_STACK",
+        "severity": "medium",
+        "headline": "Product-led SaaS stack running Stripe + PostHog"
+      }
+    ],
+    "primaryPitchAngle": "PLG conversion & enterprise self-serve onboarding optimization",
+    "suggestedIcebreaker": "Saw Cal.com is pairing Next.js and PostHog with Stripe for product-led scheduling — curious how your team is prioritizing enterprise routing signals from self-serve signups right now."
+  },
+  {
+    "domain": "allbirds.com",
+    "companyName": "Allbirds",
+    "businessArchetype": "ECOMMERCE_DTC",
+    "leadTier": "HOT",
+    "leadScore": 86,
+    "bestEmail": "help@allbirds.com",
+    "bestEmailPersona": "general_contact",
+    "bestEmailConfidence": "high",
+    "emails": ["help@allbirds.com", "press@allbirds.com"],
+    "emailProvider": "Google Workspace",
+    "dmarcPolicy": "reject",
+    "spfConfigured": true,
+    "techCount": 9,
+    "technologies": [
+      "Shopify",
+      "Klaviyo",
+      "Google Tag Manager",
+      "Google Analytics 4",
+      "Meta Pixel",
+      "TikTok Pixel",
+      "Yotpo",
+      "Attentive",
+      "Stripe"
+    ],
+    "buyingSignals": [
+      {
+        "code": "ACTIVE_MULTI_CHANNEL_PAID_ADS",
+        "severity": "high",
+        "headline": "Active multi-channel paid acquisition (Meta Pixel + TikTok Pixel)"
+      }
+    ],
+    "primaryPitchAngle": "Paid social post-click conversion & lifecycle retention",
+    "suggestedIcebreaker": "Noticed Allbirds is running active Meta and TikTok paid acquisition into Shopify alongside Klaviyo and Attentive — quick question on how you're testing post-click landing flows this quarter."
+  },
+  {
+    "domain": "linear.app",
+    "companyName": "Linear",
+    "businessArchetype": "B2B_SAAS_TECH",
+    "leadTier": "WARM",
+    "leadScore": 74,
+    "bestEmail": "support@linear.app",
+    "bestEmailPersona": "general_contact",
+    "bestEmailConfidence": "high",
+    "emails": ["support@linear.app", "security@linear.app"],
+    "emailProvider": "Google Workspace",
+    "dmarcPolicy": "reject",
+    "spfConfigured": true,
+    "techCount": 4,
+    "technologies": [
+      "Next.js",
+      "Stripe",
+      "Ashby",
+      "Vercel Analytics"
+    ],
+    "buyingSignals": [
+      {
+        "code": "ACTIVE_HIRING_ATS_DETECTED",
+        "severity": "medium",
+        "headline": "Active engineering/GTM hiring via Ashby ATS"
+      }
+    ],
+    "primaryPitchAngle": "Scaling GTM & engineering velocity during active Ashby hiring",
+    "suggestedIcebreaker": "Noticed Linear is actively scaling roles on Ashby while keeping a super lean Next.js + Stripe stack — quick question on how your team handles outbound account research."
+  }
+]
