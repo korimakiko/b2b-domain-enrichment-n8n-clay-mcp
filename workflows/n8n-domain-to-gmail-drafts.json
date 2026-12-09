@@ -12,7 +12,10 @@
       "name": "Sticky Note: Overview",
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
-      "position": [180, 40]
+      "position": [
+        180,
+        40
+      ]
     },
     {
       "parameters": {
@@ -25,7 +28,10 @@
       "name": "Sticky Note: Credentials Setup",
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
-      "position": [640, 40]
+      "position": [
+        640,
+        40
+      ]
     },
     {
       "parameters": {},
@@ -33,7 +39,10 @@
       "name": "Manual Trigger",
       "type": "n8n-nodes-base.manualTrigger",
       "typeVersion": 1,
-      "position": [200, 360]
+      "position": [
+        200,
+        360
+      ]
     },
     {
       "parameters": {
@@ -52,7 +61,10 @@
       "name": "Set Target Company Domains",
       "type": "n8n-nodes-base.set",
       "typeVersion": 3.4,
-      "position": [420, 360]
+      "position": [
+        420,
+        360
+      ]
     },
     {
       "parameters": {
@@ -69,7 +81,10 @@
       "name": "Apify: Start LeadPulse Enrichment Run",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
-      "position": [660, 360]
+      "position": [
+        660,
+        360
+      ]
     },
     {
       "parameters": {
@@ -80,7 +95,10 @@
       "name": "Wait 6s for Crawl Completion",
       "type": "n8n-nodes-base.wait",
       "typeVersion": 1.1,
-      "position": [900, 360]
+      "position": [
+        900,
+        360
+      ]
     },
     {
       "parameters": {
@@ -94,7 +112,10 @@
       "name": "Apify: Check Actor Run Status",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
-      "position": [1120, 360]
+      "position": [
+        1120,
+        360
+      ]
     },
     {
       "parameters": {
@@ -122,7 +143,10 @@
       "name": "Has Run Succeeded?",
       "type": "n8n-nodes-base.if",
       "typeVersion": 2,
-      "position": [1340, 360]
+      "position": [
+        1340,
+        360
+      ]
     },
     {
       "parameters": {
@@ -150,7 +174,10 @@
       "name": "Still Running?",
       "type": "n8n-nodes-base.if",
       "typeVersion": 2,
-      "position": [1340, 560]
+      "position": [
+        1340,
+        560
+      ]
     },
     {
       "parameters": {
@@ -164,7 +191,10 @@
       "name": "Apify: Fetch Enriched Leads Dataset",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
-      "position": [1580, 340]
+      "position": [
+        1580,
+        340
+      ]
     },
     {
       "parameters": {
@@ -202,7 +232,10 @@
       "name": "Filter HOT & WARM Leads With Email",
       "type": "n8n-nodes-base.filter",
       "typeVersion": 2,
-      "position": [1820, 340]
+      "position": [
+        1820,
+        340
+      ]
     },
     {
       "parameters": {
@@ -217,42 +250,119 @@
       "name": "Gmail: Create Personalized Outreach Draft",
       "type": "n8n-nodes-base.gmail",
       "typeVersion": 2.1,
-      "position": [2060, 340]
+      "position": [
+        2060,
+        340
+      ]
     }
   ],
   "connections": {
     "Manual Trigger": {
-      "main": [[{ "node": "Set Target Company Domains", "type": "main", "index": 0 }]]
+      "main": [
+        [
+          {
+            "node": "Set Target Company Domains",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
     },
     "Set Target Company Domains": {
-      "main": [[{ "node": "Apify: Start LeadPulse Enrichment Run", "type": "main", "index": 0 }]]
+      "main": [
+        [
+          {
+            "node": "Apify: Start LeadPulse Enrichment Run",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
     },
     "Apify: Start LeadPulse Enrichment Run": {
-      "main": [[{ "node": "Wait 6s for Crawl Completion", "type": "main", "index": 0 }]]
+      "main": [
+        [
+          {
+            "node": "Wait 6s for Crawl Completion",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
     },
     "Wait 6s for Crawl Completion": {
-      "main": [[{ "node": "Apify: Check Actor Run Status", "type": "main", "index": 0 }]]
+      "main": [
+        [
+          {
+            "node": "Apify: Check Actor Run Status",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
     },
     "Apify: Check Actor Run Status": {
-      "main": [[{ "node": "Has Run Succeeded?", "type": "main", "index": 0 }]]
+      "main": [
+        [
+          {
+            "node": "Has Run Succeeded?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
     },
     "Has Run Succeeded?": {
       "main": [
-        [{ "node": "Apify: Fetch Enriched Leads Dataset", "type": "main", "index": 0 }],
-        [{ "node": "Still Running?", "type": "main", "index": 0 }]
+        [
+          {
+            "node": "Apify: Fetch Enriched Leads Dataset",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Still Running?",
+            "type": "main",
+            "index": 0
+          }
+        ]
       ]
     },
     "Still Running?": {
       "main": [
-        [{ "node": "Wait 6s for Crawl Completion", "type": "main", "index": 0 }],
+        [
+          {
+            "node": "Wait 6s for Crawl Completion",
+            "type": "main",
+            "index": 0
+          }
+        ],
         []
       ]
     },
     "Apify: Fetch Enriched Leads Dataset": {
-      "main": [[{ "node": "Filter HOT & WARM Leads With Email", "type": "main", "index": 0 }]]
+      "main": [
+        [
+          {
+            "node": "Filter HOT & WARM Leads With Email",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
     },
     "Filter HOT & WARM Leads With Email": {
-      "main": [[{ "node": "Gmail: Create Personalized Outreach Draft", "type": "main", "index": 0 }]]
+      "main": [
+        [
+          {
+            "node": "Gmail: Create Personalized Outreach Draft",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
     }
   },
   "settings": {
