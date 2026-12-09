@@ -1,69 +1,147 @@
 {
-  "name": "Enrich Company Domains via Apify LeadPulse & Draft Personalized Gmail Outreach",
+  "name": "Enrich B2B domains from Google Sheets with Apify LeadPulse, Slack and Gmail",
   "nodes": [
     {
       "parameters": {
-        "content": "## 🚀 LeadPulse B2B Outbound Pipeline\n**What this workflow does:**\n1. Reads raw company domains (from Google Sheets, CRM, or manual input).\n2. Starts an async enrichment run on **Apify (`leadpulse-labs/leadpulse-b2b-enricher`)**.\n3. Polls run status politely until `SUCCEEDED`, then fetches enriched dataset items.\n4. Filters for qualified `HOT` / `WARM` leads with verified public business emails.\n5. Creates ready-to-review **Gmail Drafts** using each prospect's detected tech-stack/DMARC icebreaker.",
-        "height": 240,
-        "width": 420,
-        "color": 4
+        "content": "## Enrich B2B domains from Google Sheets with Apify LeadPulse, Slack and Gmail\n\n### How it works\n\n1. **Read Prospect Domains in Sheets** pulls rows from your Google Sheet and **Batch Unenriched Domains** collects only unique domains where `Lead_Tier` is still blank.\n2. **Start Apify LeadPulse Run** triggers `leadpulse-labs/leadpulse-b2b-enricher` asynchronously and polls every 6 seconds while the run is `READY` or `RUNNING`.\n3. **Fetch Enriched Leads Dataset** retrieves ranked business emails, live DNS `MX`/`SPF`/`_dmarc` posture, 75+ tech-stack and ad-pixel detections, business archetype, and a tailored 1-line icebreaker.\n4. **Sync Enriched Leads in Sheets** updates every prospect row in parallel while **Route by Lead Tier** sends `HOT` leads to Slack + Gmail drafts and `WARM` leads to Gmail drafts.\n\n### Setup steps\n\n- [ ] Create a free Apify account ($5/mo free credit covers ~600 domains/mo) and copy your API token from `console.apify.com/settings/integrations`.\n- [ ] Configure an **HTTP Header Auth** credential (`Name: Authorization`, `Value: Bearer YOUR_APIFY_TOKEN`) on all three Apify HTTP Request nodes.\n- [ ] Connect your **Google Sheets**, **Gmail**, and **Slack** OAuth2 credentials, then replace `YOUR_GOOGLE_SHEET_ID` with your spreadsheet ID (containing a `Domain` column).\n\n### Customization\n\nAdjust `maxPagesPerDomain` (1-6) in **Start Apify LeadPulse Run** for deeper crawling, or modify **Route by Lead Tier** to filter by `businessArchetype` (`ECOMMERCE_DTC` vs `B2B_SAAS_TECH`) or `dmarcPolicy`.",
+        "height": 896,
+        "width": 480
       },
-      "id": "c1f40f90-2001-4a91-9001-000000000001",
-      "name": "Sticky Note: Overview",
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
       "position": [
-        180,
-        40
-      ]
+        -448,
+        16
+      ],
+      "id": "f1a00000-0000-4000-8000-000000000000",
+      "name": "Sticky Note"
     },
     {
       "parameters": {
-        "content": "## 🔑 Setup Instructions (2 Mins)\n1. Create a free Apify account ($5/mo free credit included) and copy your Personal API Token from **Settings -> API & Integrations**.\n2. In the 3 **Apify HTTP Request** nodes below, select **Header Auth** credential:\n   - **Name:** `Authorization`\n   - **Value:** `Bearer YOUR_APIFY_API_TOKEN`\n3. Connect your **Gmail OAuth2** credential in the final node to save drafts automatically.",
-        "height": 240,
-        "width": 440,
-        "color": 5
+        "content": "## Read and batch prospect domains\n\nReads company domains from Google Sheets and deduplicates rows whose Lead_Tier column is still blank so already enriched rows are skipped.",
+        "height": 320,
+        "width": 640,
+        "color": 7
       },
-      "id": "c1f40f90-2001-4a91-9001-000000000002",
-      "name": "Sticky Note: Credentials Setup",
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
       "position": [
-        640,
-        40
-      ]
+        112,
+        224
+      ],
+      "id": "f1a00000-0001-4000-8000-000000000001",
+      "name": "Sticky Note1"
+    },
+    {
+      "parameters": {
+        "content": "## Start enrichment and poll status\n\nStarts an async Apify LeadPulse B2B run via HTTP Header Auth and checks run progress every 6 seconds without blocking execution.",
+        "height": 320,
+        "width": 640,
+        "color": 7
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        848,
+        224
+      ],
+      "id": "f1a00000-0002-4000-8000-000000000002",
+      "name": "Sticky Note2"
+    },
+    {
+      "parameters": {
+        "content": "## Validate completion and fetch dataset\n\nLoops back while the Apify run is READY or RUNNING, then retrieves clean enriched B2B lead items as soon as status reaches SUCCEEDED.",
+        "height": 560,
+        "width": 432,
+        "color": 7
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        1584,
+        176
+      ],
+      "id": "f1a00000-0003-4000-8000-000000000003",
+      "name": "Sticky Note3"
+    },
+    {
+      "parameters": {
+        "content": "## Route leads and draft outreach\n\nRoutes HOT leads with verified emails to both Slack alerts and personalized Gmail drafts, and sends WARM leads directly to Gmail drafts.",
+        "height": 544,
+        "width": 464,
+        "color": 7
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        2128,
+        16
+      ],
+      "id": "f1a00000-0004-4000-8000-000000000004",
+      "name": "Sticky Note4"
+    },
+    {
+      "parameters": {
+        "content": "## Sync enriched rows to Sheets\n\nWrites company archetype, lead score, best email, MX provider, DMARC policy, and cold email icebreaker back to Google Sheets in parallel.",
+        "height": 368,
+        "width": 320,
+        "color": 7
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        2208,
+        640
+      ],
+      "id": "f1a00000-0005-4000-8000-000000000005",
+      "name": "Sticky Note5"
     },
     {
       "parameters": {},
-      "id": "c1f40f90-2001-4a91-9001-000000000003",
-      "name": "Manual Trigger",
+      "id": "f1a00001-0001-4000-8000-000000000001",
+      "name": "When Clicked Execute Workflow",
       "type": "n8n-nodes-base.manualTrigger",
       "typeVersion": 1,
       "position": [
-        200,
-        360
+        160,
+        384
       ]
     },
     {
       "parameters": {
-        "assignments": {
-          "assignments": [
-            {
-              "id": "domains-list",
-              "name": "domains",
-              "value": "=[\"cal.com\", \"linear.app\", \"framer.com\", \"allbirds.com\"]",
-              "type": "array"
-            }
-          ]
-        }
+        "operation": "read",
+        "documentId": {
+          "__rl": true,
+          "value": "YOUR_GOOGLE_SHEET_ID",
+          "mode": "id"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "Sheet1",
+          "mode": "name"
+        },
+        "options": {}
       },
-      "id": "c1f40f90-2001-4a91-9001-000000000004",
-      "name": "Set Target Company Domains",
-      "type": "n8n-nodes-base.set",
-      "typeVersion": 3.4,
+      "id": "f1a00001-0002-4000-8000-000000000002",
+      "name": "Read Prospect Domains in Sheets",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
       "position": [
-        420,
-        360
+        384,
+        384
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Collect unique domains whose Lead_Tier column is still empty\nconst rows = $input.all();\nconst domains = [...new Set(\n  rows\n    .filter((r) => !String(r.json.Lead_Tier || r.json.leadTier || '').trim())\n    .map((r) => String(r.json.Domain || r.json.domain || '').trim())\n    .filter(Boolean)\n)];\nreturn [{\n  json: {\n    domains: domains.length ? domains : ['cal.com', 'allbirds.com', 'linear.app']\n  }\n}];"
+      },
+      "id": "f1a00001-0003-4000-8000-000000000003",
+      "name": "Batch Unenriched Domains",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        608,
+        384
       ]
     },
     {
@@ -77,13 +155,13 @@
         "jsonBody": "={\n  \"domains\": {{ JSON.stringify($json.domains) }},\n  \"maxPagesPerDomain\": 3,\n  \"includeDnsIntel\": true,\n  \"includeBuyingSignals\": true\n}",
         "options": {}
       },
-      "id": "c1f40f90-2001-4a91-9001-000000000005",
-      "name": "Apify: Start LeadPulse Enrichment Run",
+      "id": "f1a00001-0004-4000-8000-000000000004",
+      "name": "Start Apify LeadPulse Run",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
       "position": [
-        660,
-        360
+        896,
+        384
       ]
     },
     {
@@ -91,13 +169,13 @@
         "amount": 6,
         "unit": "seconds"
       },
-      "id": "c1f40f90-2001-4a91-9001-000000000006",
-      "name": "Wait 6s for Crawl Completion",
+      "id": "f1a00001-0005-4000-8000-000000000005",
+      "name": "Wait 6 Seconds",
       "type": "n8n-nodes-base.wait",
       "typeVersion": 1.1,
       "position": [
-        900,
-        360
+        1120,
+        384
       ]
     },
     {
@@ -108,13 +186,13 @@
         "genericAuthType": "httpHeaderAuth",
         "options": {}
       },
-      "id": "c1f40f90-2001-4a91-9001-000000000007",
-      "name": "Apify: Check Actor Run Status",
+      "id": "f1a00001-0006-4000-8000-000000000006",
+      "name": "Check Apify Run Status",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
       "position": [
-        1120,
-        360
+        1344,
+        384
       ]
     },
     {
@@ -127,7 +205,7 @@
           },
           "conditions": [
             {
-              "id": "status-check",
+              "id": "status-succeeded",
               "leftValue": "={{ $json.data.status }}",
               "rightValue": "SUCCEEDED",
               "operator": {
@@ -139,13 +217,13 @@
           "combinator": "and"
         }
       },
-      "id": "c1f40f90-2001-4a91-9001-000000000008",
-      "name": "Has Run Succeeded?",
+      "id": "f1a00001-0007-4000-8000-000000000007",
+      "name": "If Run Succeeded",
       "type": "n8n-nodes-base.if",
       "typeVersion": 2,
       "position": [
-        1340,
-        360
+        1632,
+        368
       ]
     },
     {
@@ -158,25 +236,25 @@
           },
           "conditions": [
             {
-              "id": "running-check",
+              "id": "status-active",
               "leftValue": "={{ $json.data.status }}",
-              "rightValue": "RUNNING",
+              "rightValue": "^(READY|RUNNING)$",
               "operator": {
                 "type": "string",
-                "operation": "equals"
+                "operation": "regex"
               }
             }
           ],
           "combinator": "and"
         }
       },
-      "id": "c1f40f90-2001-4a91-9001-000000000009",
-      "name": "Still Running?",
+      "id": "f1a00001-0008-4000-8000-000000000008",
+      "name": "If Run Active or Queued",
       "type": "n8n-nodes-base.if",
       "typeVersion": 2,
       "position": [
-        1340,
-        560
+        1632,
+        576
       ]
     },
     {
@@ -187,54 +265,118 @@
         "genericAuthType": "httpHeaderAuth",
         "options": {}
       },
-      "id": "c1f40f90-2001-4a91-9001-000000000010",
-      "name": "Apify: Fetch Enriched Leads Dataset",
+      "id": "f1a00001-0009-4000-8000-000000000009",
+      "name": "Fetch Enriched Leads Dataset",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
       "position": [
-        1580,
-        340
+        1872,
+        352
       ]
     },
     {
       "parameters": {
-        "conditions": {
-          "options": {
-            "caseSensitive": true,
-            "leftValue": "",
-            "typeValidation": "strict"
-          },
-          "conditions": [
+        "rules": {
+          "values": [
             {
-              "id": "has-best-email",
-              "leftValue": "={{ $json.bestEmail }}",
-              "rightValue": "",
-              "operator": {
-                "type": "string",
-                "operation": "notEmpty",
-                "singleValue": true
-              }
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict"
+                },
+                "conditions": [
+                  {
+                    "id": "tier-hot",
+                    "leftValue": "={{ $json.leadTier }}",
+                    "rightValue": "HOT",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  },
+                  {
+                    "id": "email-hot",
+                    "leftValue": "={{ $json.bestEmail }}",
+                    "rightValue": "",
+                    "operator": {
+                      "type": "string",
+                      "operation": "notEmpty",
+                      "singleValue": true
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "HOT"
             },
             {
-              "id": "min-score-filter",
-              "leftValue": "={{ $json.leadScore }}",
-              "rightValue": 60,
-              "operator": {
-                "type": "number",
-                "operation": "gte"
-              }
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict"
+                },
+                "conditions": [
+                  {
+                    "id": "tier-warm",
+                    "leftValue": "={{ $json.leadTier }}",
+                    "rightValue": "WARM",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  },
+                  {
+                    "id": "email-warm",
+                    "leftValue": "={{ $json.bestEmail }}",
+                    "rightValue": "",
+                    "operator": {
+                      "type": "string",
+                      "operation": "notEmpty",
+                      "singleValue": true
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "WARM"
             }
-          ],
-          "combinator": "and"
+          ]
+        },
+        "options": {
+          "fallbackOutput": "extra"
         }
       },
-      "id": "c1f40f90-2001-4a91-9001-000000000011",
-      "name": "Filter HOT & WARM Leads With Email",
-      "type": "n8n-nodes-base.filter",
-      "typeVersion": 2,
+      "id": "f1a00001-0010-4000-8000-000000000010",
+      "name": "Route by Lead Tier",
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.2,
       "position": [
-        1820,
-        340
+        2176,
+        288
+      ]
+    },
+    {
+      "parameters": {
+        "select": "channel",
+        "channelId": {
+          "__rl": true,
+          "value": "sales-leads",
+          "mode": "name"
+        },
+        "text": "=*HOT B2B Lead Detected:* {{ $json.companyName }} (`{{ $json.domain }}`)\n• *Archetype:* {{ $json.businessArchetype }} | *Score:* {{ $json.leadScore }}/100\n• *Best Email:* {{ $json.bestEmail }} ({{ $json.emailProvider }}, DMARC: `{{ $json.dmarcPolicy }}`)\n• *Pitch Angle:* {{ $json.primaryPitchAngle }}",
+        "otherOptions": {}
+      },
+      "id": "f1a00001-0011-4000-8000-000000000011",
+      "name": "Send Hot Lead Alert to Slack",
+      "type": "n8n-nodes-base.slack",
+      "typeVersion": 2.2,
+      "position": [
+        2448,
+        192
       ]
     },
     {
@@ -246,95 +388,147 @@
           "sendTo": "={{ $json.bestEmail }}"
         }
       },
-      "id": "c1f40f90-2001-4a91-9001-000000000012",
-      "name": "Gmail: Create Personalized Outreach Draft",
+      "id": "f1a00001-0012-4000-8000-000000000012",
+      "name": "Create Outreach Draft in Gmail",
       "type": "n8n-nodes-base.gmail",
       "typeVersion": 2.1,
       "position": [
-        2060,
-        340
+        2448,
+        400
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "appendOrUpdate",
+        "documentId": {
+          "__rl": true,
+          "value": "YOUR_GOOGLE_SHEET_ID",
+          "mode": "id"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "Sheet1",
+          "mode": "name"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Domain": "={{ $json.domain }}",
+            "Company_Name": "={{ $json.companyName }}",
+            "Archetype": "={{ $json.businessArchetype }}",
+            "Lead_Tier": "={{ $json.leadTier }}",
+            "Lead_Score": "={{ $json.leadScore }}",
+            "Best_Email": "={{ $json.bestEmail }}",
+            "Email_Provider": "={{ $json.emailProvider }}",
+            "DMARC_Policy": "={{ $json.dmarcPolicy }}",
+            "Icebreaker": "={{ $json.suggestedIcebreaker }}"
+          },
+          "matchingColumns": [
+            "Domain"
+          ]
+        },
+        "options": {}
+      },
+      "id": "f1a00001-0013-4000-8000-000000000013",
+      "name": "Sync Enriched Leads in Sheets",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        2256,
+        848
       ]
     }
   ],
   "connections": {
-    "Manual Trigger": {
+    "When Clicked Execute Workflow": {
       "main": [
         [
           {
-            "node": "Set Target Company Domains",
+            "node": "Read Prospect Domains in Sheets",
             "type": "main",
             "index": 0
           }
         ]
       ]
     },
-    "Set Target Company Domains": {
+    "Read Prospect Domains in Sheets": {
       "main": [
         [
           {
-            "node": "Apify: Start LeadPulse Enrichment Run",
+            "node": "Batch Unenriched Domains",
             "type": "main",
             "index": 0
           }
         ]
       ]
     },
-    "Apify: Start LeadPulse Enrichment Run": {
+    "Batch Unenriched Domains": {
       "main": [
         [
           {
-            "node": "Wait 6s for Crawl Completion",
+            "node": "Start Apify LeadPulse Run",
             "type": "main",
             "index": 0
           }
         ]
       ]
     },
-    "Wait 6s for Crawl Completion": {
+    "Start Apify LeadPulse Run": {
       "main": [
         [
           {
-            "node": "Apify: Check Actor Run Status",
+            "node": "Wait 6 Seconds",
             "type": "main",
             "index": 0
           }
         ]
       ]
     },
-    "Apify: Check Actor Run Status": {
+    "Wait 6 Seconds": {
       "main": [
         [
           {
-            "node": "Has Run Succeeded?",
+            "node": "Check Apify Run Status",
             "type": "main",
             "index": 0
           }
         ]
       ]
     },
-    "Has Run Succeeded?": {
+    "Check Apify Run Status": {
       "main": [
         [
           {
-            "node": "Apify: Fetch Enriched Leads Dataset",
+            "node": "If Run Succeeded",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If Run Succeeded": {
+      "main": [
+        [
+          {
+            "node": "Fetch Enriched Leads Dataset",
             "type": "main",
             "index": 0
           }
         ],
         [
           {
-            "node": "Still Running?",
+            "node": "If Run Active or Queued",
             "type": "main",
             "index": 0
           }
         ]
       ]
     },
-    "Still Running?": {
+    "If Run Active or Queued": {
       "main": [
         [
           {
-            "node": "Wait 6s for Crawl Completion",
+            "node": "Wait 6 Seconds",
             "type": "main",
             "index": 0
           }
@@ -342,26 +536,44 @@
         []
       ]
     },
-    "Apify: Fetch Enriched Leads Dataset": {
+    "Fetch Enriched Leads Dataset": {
       "main": [
         [
           {
-            "node": "Filter HOT & WARM Leads With Email",
+            "node": "Route by Lead Tier",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Sync Enriched Leads in Sheets",
             "type": "main",
             "index": 0
           }
         ]
       ]
     },
-    "Filter HOT & WARM Leads With Email": {
+    "Route by Lead Tier": {
       "main": [
         [
           {
-            "node": "Gmail: Create Personalized Outreach Draft",
+            "node": "Send Hot Lead Alert to Slack",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Create Outreach Draft in Gmail",
             "type": "main",
             "index": 0
           }
-        ]
+        ],
+        [
+          {
+            "node": "Create Outreach Draft in Gmail",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        []
       ]
     }
   },

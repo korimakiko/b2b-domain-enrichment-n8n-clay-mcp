@@ -1,0 +1,794 @@
+{
+  "name": "AI outbound account research and outreach sequence with Apify LeadPulse, StorePulse and OpenAI",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "## AI Outbound Account Strategist with Apify LeadPulse, StorePulse and OpenAI\n\nThis workflow turns raw company domains in Google Sheets into evidence-backed B2B and e-commerce research dossiers, then uses an OpenAI LangChain Agent with a Structured Output Parser to draft hyper-specific outreach emails in Gmail.\n\n### How it works\n1. **Intake & Deduplication:** Loads unprocessed company domains from Google Sheets, strips URL noise, and skips free webmail domains.\n2. **Stage 1 B2B DNS & Pixel Scan:** Runs **LeadPulse B2B** (`leadpulse-labs~leadpulse-b2b-enricher`) asynchronously to extract public emails, live MX/SPF/DMARC policies, 75+ tech signatures, and business archetypes.\n3. **Stage 2 Conditional E-Commerce Spy:** Routes `ECOMMERCE_DTC` stores through **StorePulse** (`leadpulse-labs~shopify-woocommerce-store-spy`) to enrich live SKU counts, median product pricing, discount ratios, and missing retention apps.\n4. **AI Strategist & Guardrails:** Filters deliverable leads (`leadScore >= 55`), synthesizes a 2-step sequence via an **AI Agent + Structured Output Parser**, verifies zero template placeholders remain, and fans out in parallel to **Gmail Drafts**, **Slack**, and **Google Sheets**.\n\n### Setup steps\n- [ ] Connect your **Google Sheets**, **Gmail**, **Slack**, and **OpenAI** credentials.\n- [ ] Create an **HTTP Header Auth** credential for Apify (`Authorization: Bearer YOUR_APIFY_TOKEN`).\n- [ ] Map your sheet ID and `Domain` column in **Load Prospect Domains** and **Log AI Dossier in Sheets**.",
+        "height": 624,
+        "width": 544
+      },
+      "id": "sticky-main-01",
+      "name": "Sticky Note",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -640,
+        -160
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## 1. Intake and domain hygiene\nLoads raw prospect domains from Google Sheets and removes duplicates, URL paths, and free consumer webmail providers before calling enrichment APIs.",
+        "height": 384,
+        "width": 672,
+        "color": 7
+      },
+      "id": "sticky-g1",
+      "name": "Sticky Note1",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -32,
+        -160
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## 2. Stage 1 B2B DNS and tech enrichment\nStarts LeadPulse B2B on Apify, polls until READY or RUNNING finishes, and retrieves MX, SPF, DMARC, 75+ ad pixels, and archetype classification.",
+        "height": 448,
+        "width": 1104,
+        "color": 7
+      },
+      "id": "sticky-g2",
+      "name": "Sticky Note2",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        704,
+        -160
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## 3. Stage 2 conditional e-commerce catalog spy\nWhen an ECOMMERCE-DTC storefront is detected, automatically invokes StorePulse to add live product counts, median prices, and missing retention app hooks.",
+        "height": 480,
+        "width": 880,
+        "color": 7
+      },
+      "id": "sticky-g3",
+      "name": "Sticky Note3",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        1872,
+        -160
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## 4. AI outbound strategist agent and guardrails\nFilters deliverable leads and runs an OpenAI LangChain Agent with a Structured Output Parser to craft factual outreach copy verified free of placeholders.",
+        "height": 528,
+        "width": 880,
+        "color": 7
+      },
+      "id": "sticky-g4",
+      "name": "Sticky Note4",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        1872,
+        384
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## 5. Human review drafts and CRM sync\nFans out in parallel so Gmail, Slack, and Google Sheets each receive the full enriched dossier without overwriting upstream JSON fields.",
+        "height": 688,
+        "width": 560,
+        "color": 7
+      },
+      "id": "sticky-g5",
+      "name": "Sticky Note5",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        2816,
+        160
+      ]
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "hours",
+              "hoursInterval": 6
+            }
+          ]
+        }
+      },
+      "id": "node-sched-1",
+      "name": "Every 6 Hours Schedule",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        16,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "YOUR_GOOGLE_SHEET_ID",
+          "mode": "id"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "Prospects",
+          "mode": "name"
+        },
+        "filtersUI": {
+          "values": [
+            {
+              "lookupColumn": "Status",
+              "lookupValue": ""
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "node-sheets-read",
+      "name": "Load Prospect Domains",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        224,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const freeMail = new Set(['gmail.com', 'yahoo.com', 'hotmail.com', 'outlook.com', 'icloud.com']);\nconst seen = new Set();\nconst domains = [];\nfor (const item of $input.all()) {\n  const raw = String(item.json.Domain || item.json.domain || '').trim().toLowerCase();\n  const clean = raw.replace(/^https?:\\/\\//, '').split('/')[0].replace(/^www\\./, '');\n  if (!clean || !clean.includes('.') || freeMail.has(clean) || seen.has(clean)) continue;\n  seen.add(clean);\n  domains.push(clean);\n  if (domains.length >= 50) break;\n}\nif (domains.length === 0) return [];\nreturn [{ json: { domains, batchCount: domains.length } }];"
+      },
+      "id": "node-clean-domains",
+      "name": "Clean and Deduplicate Domains",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        432,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.apify.com/v2/acts/leadpulse-labs~leadpulse-b2b-enricher/runs",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ domains: $json.domains, maxPagesPerDomain: 3, includeDnsIntel: true, includeBuyingSignals: true, concurrency: 5 }) }}",
+        "options": {}
+      },
+      "id": "node-start-lp",
+      "name": "Start LeadPulse B2B Run",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        752,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "amount": 5
+      },
+      "id": "node-wait-lp",
+      "name": "Wait 5 Seconds for Scan",
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        960,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "method": "GET",
+        "url": "=https://api.apify.com/v2/actor-runs/{{ $json.data.id }}",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "options": {}
+      },
+      "id": "node-poll-lp",
+      "name": "Check LeadPulse Run Status",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1168,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "cond-active",
+              "leftValue": "={{ $json.data.status }}",
+              "rightValue": "^(READY|RUNNING)$",
+              "operator": {
+                "type": "string",
+                "operation": "regex"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "node-if-running",
+      "name": "If Run Active or Queued",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1376,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "method": "GET",
+        "url": "=https://api.apify.com/v2/datasets/{{ $json.data.defaultDatasetId }}/items?clean=true&format=json",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "options": {}
+      },
+      "id": "node-fetch-lp",
+      "name": "Fetch Enriched B2B Leads",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1600,
+        32
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "cond-ecom",
+              "leftValue": "={{ $json.businessArchetype }}",
+              "rightValue": "ECOMMERCE_DTC",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "node-route-archetype",
+      "name": "If Storefront Is E-Commerce",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1920,
+        32
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.apify.com/v2/acts/leadpulse-labs~shopify-woocommerce-store-spy/run-sync-get-dataset-items?clean=true&format=json",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ domains: [$json.domain], maxProductsSampled: 40, includeDnsAndContacts: false, topProductsIncluded: 5 }) }}",
+        "options": {}
+      },
+      "id": "node-storepulse",
+      "name": "Deep Audit Store via StorePulse",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        2176,
+        -32
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const b2b = $('If Storefront Is E-Commerce').item.json;\nconst store = $input.first()?.json || {};\nreturn [{\n  json: {\n    ...b2b,\n    ecomPlatform: store.platform || 'ecommerce',\n    catalogProductCount: store.productCountEstimate || 0,\n    medianProductPrice: store.medianPrice || null,\n    storeCurrency: store.currency || 'USD',\n    ecomAppsDetected: Array.isArray(store.installedApps) ? store.installedApps : [],\n    ecomAgencyHooks: Array.isArray(store.agencyOpportunityHooks) ? store.agencyOpportunityHooks : [],\n  }\n}];"
+      },
+      "id": "node-merge-store",
+      "name": "Merge B2B and Store Signals",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2448,
+        -32
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "return $input.all().map((item) => ({\n  json: {\n    ...item.json,\n    ecomPlatform: item.json.ecomPlatform || 'none',\n    catalogProductCount: item.json.catalogProductCount || 0,\n    medianProductPrice: item.json.medianProductPrice || null,\n    ecomAgencyHooks: item.json.ecomAgencyHooks || [],\n  }\n}));"
+      },
+      "id": "node-unify-dossier",
+      "name": "Build Unified Account Dossier",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2560,
+        160
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "cond-score",
+              "leftValue": "={{ $json.leadScore }}",
+              "rightValue": 55,
+              "operator": {
+                "type": "number",
+                "operation": "gte"
+              }
+            },
+            {
+              "id": "cond-email",
+              "leftValue": "={{ $json.bestEmail }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "node-filter-qualified",
+      "name": "Filter Qualified Deliverable Leads",
+      "type": "n8n-nodes-base.filter",
+      "typeVersion": 2.2,
+      "position": [
+        1920,
+        512
+      ]
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=You are a senior B2B & E-Commerce Outbound Account Strategist.\nUsing ONLY the verified live HTTP, DNS, and catalog telemetry below (never invent unverified facts or leave bracket placeholders like [Your Name]), craft a concise 2-touch cold email sequence.\n\nAccount Dossier:\n- Company: {{ $json.companyName }} ({{ $json.domain }})\n- Archetype: {{ $json.businessArchetype }} | Score: {{ $json.leadScore }} ({{ $json.leadTier }})\n- Recipient Email: {{ $json.bestEmail }} (Role: {{ $json.bestEmailRole }})\n- Email Infrastructure: {{ $json.emailProvider }} | DMARC Policy: {{ $json.dmarcPolicy }}\n- Tech Stack & Ad Pixels: {{ ($json.techStack || []).join(', ') }}\n- Buying Signals: {{ ($json.buyingSignalCodes || []).join(', ') }}\n- Primary Pitch Angle: {{ $json.primaryPitchAngle }}\n- Baseline Icebreaker: {{ $json.suggestedIcebreaker }}\n- E-Commerce Catalog (if DTC): Platform={{ $json.ecomPlatform }}, SKUs={{ $json.catalogProductCount }}, MedianPrice={{ $json.medianProductPrice }}, Hooks={{ ($json.ecomAgencyHooks || []).join(' | ') }}\n\nRules:\n1. Keep Email 1 under 90 words with one concrete observation from their DNS/DMARC, ad pixels, or catalog.\n2. Keep Follow-up Day 3 under 55 words adding a second angle.\n3. Set safetyCheckPassed=false if the email looks like an abuse/security address or lacks a natural B2B fit.",
+        "hasOutputParser": true,
+        "options": {}
+      },
+      "id": "node-ai-agent",
+      "name": "AI Outbound Strategist Agent",
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 1.7,
+      "position": [
+        2160,
+        512
+      ]
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "value": "gpt-4o-mini",
+          "mode": "list"
+        },
+        "options": {
+          "temperature": 0.3
+        }
+      },
+      "id": "node-openai-model",
+      "name": "OpenAI Chat Model",
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.2,
+      "position": [
+        2128,
+        736
+      ]
+    },
+    {
+      "parameters": {
+        "jsonSchemaExample": "{\"subjectLine\":\"Quick note on Allbirds Meta retargeting & DMARC policy\",\"email1Body\":\"Hi team — noticed on allbirds.com...\",\"followUpDay3Body\":\" bumping this up in case...\",\"strategicRationale\":\"Active Shopify catalog with specific pixel/DNS hook.\",\"safetyCheckPassed\":true}"
+      },
+      "id": "node-output-parser",
+      "name": "Structured Sequence Parser",
+      "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
+      "typeVersion": 1.2,
+      "position": [
+        2336,
+        736
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const dossier = $('Filter Qualified Deliverable Leads').item.json;\nconst ai = $json.output || {};\nconst hasPlaceholder = /\\[[A-Za-z0-9 _-]+\\]/.test((ai.subjectLine || '') + ' ' + (ai.email1Body || ''));\nreturn [{\n  json: {\n    ...dossier,\n    aiSubjectLine: ai.subjectLine || ('Question for ' + (dossier.companyName || dossier.domain)),\n    aiEmail1Body: ai.email1Body || dossier.suggestedIcebreaker || '',\n    aiFollowUpBody: ai.followUpDay3Body || '',\n    aiRationale: ai.strategicRationale || dossier.primaryPitchAngle || '',\n    aiApproved: Boolean(ai.safetyCheckPassed) && !hasPlaceholder,\n  }\n}];"
+      },
+      "id": "node-guardrail-merge",
+      "name": "Verify AI Guardrails and Merge",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2528,
+        512
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "cond-approved",
+              "leftValue": "={{ $json.aiApproved }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "node-if-approved",
+      "name": "If AI Sequence Approved",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        2864,
+        512
+      ]
+    },
+    {
+      "parameters": {
+        "resource": "draft",
+        "subject": "={{ $json.aiSubjectLine }}",
+        "message": "={{ $json.aiEmail1Body }}\n\n---\nDay 3 Follow-Up Notes:\n{{ $json.aiFollowUpBody }}",
+        "options": {
+          "sendTo": "={{ $json.bestEmail }}"
+        }
+      },
+      "id": "node-gmail-draft",
+      "name": "Create Outreach Draft in Gmail",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [
+        3136,
+        256
+      ]
+    },
+    {
+      "parameters": {
+        "select": "channel",
+        "channelId": {
+          "__rl": true,
+          "value": "outbound-hot-leads",
+          "mode": "name"
+        },
+        "text": "=*HOT AI Dossier Ready:* {{ $json.companyName }} ({{ $json.domain }}) | Score: {{ $json.leadScore }} | Email: {{ $json.bestEmail }}\n*Angle:* {{ $json.aiRationale }}",
+        "otherOptions": {}
+      },
+      "id": "node-slack-alert",
+      "name": "Send Hot Lead Alert to Slack",
+      "type": "n8n-nodes-base.slack",
+      "typeVersion": 2.2,
+      "position": [
+        3136,
+        464
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "appendOrUpdate",
+        "documentId": {
+          "__rl": true,
+          "value": "YOUR_GOOGLE_SHEET_ID",
+          "mode": "id"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "Prospects",
+          "mode": "name"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Domain": "={{ $json.domain }}",
+            "Status": "={{ $json.aiApproved ? \"DRAFT_READY\" : \"REVIEW_NEEDED\" }}",
+            "Company": "={{ $json.companyName }}",
+            "Archetype": "={{ $json.businessArchetype }}",
+            "LeadScore": "={{ $json.leadScore }}",
+            "BestEmail": "={{ $json.bestEmail }}",
+            "DMARC": "={{ $json.dmarcPolicy }}",
+            "TechStack": "={{ ($json.techStack || []).join(\", \") }}",
+            "CatalogSKUs": "={{ $json.catalogProductCount }}",
+            "AISubject": "={{ $json.aiSubjectLine }}",
+            "AIEmail1": "={{ $json.aiEmail1Body }}"
+          },
+          "matchingColumns": [
+            "Domain"
+          ]
+        },
+        "options": {}
+      },
+      "id": "node-sheets-log",
+      "name": "Log AI Dossier in Sheets",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        3136,
+        672
+      ]
+    }
+  ],
+  "connections": {
+    "Every 6 Hours Schedule": {
+      "main": [
+        [
+          {
+            "node": "Load Prospect Domains",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Load Prospect Domains": {
+      "main": [
+        [
+          {
+            "node": "Clean and Deduplicate Domains",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Clean and Deduplicate Domains": {
+      "main": [
+        [
+          {
+            "node": "Start LeadPulse B2B Run",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Start LeadPulse B2B Run": {
+      "main": [
+        [
+          {
+            "node": "Wait 5 Seconds for Scan",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wait 5 Seconds for Scan": {
+      "main": [
+        [
+          {
+            "node": "Check LeadPulse Run Status",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Check LeadPulse Run Status": {
+      "main": [
+        [
+          {
+            "node": "If Run Active or Queued",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If Run Active or Queued": {
+      "main": [
+        [
+          {
+            "node": "Wait 5 Seconds for Scan",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Fetch Enriched B2B Leads",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Fetch Enriched B2B Leads": {
+      "main": [
+        [
+          {
+            "node": "If Storefront Is E-Commerce",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If Storefront Is E-Commerce": {
+      "main": [
+        [
+          {
+            "node": "Deep Audit Store via StorePulse",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Build Unified Account Dossier",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Deep Audit Store via StorePulse": {
+      "main": [
+        [
+          {
+            "node": "Merge B2B and Store Signals",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Merge B2B and Store Signals": {
+      "main": [
+        [
+          {
+            "node": "Build Unified Account Dossier",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Build Unified Account Dossier": {
+      "main": [
+        [
+          {
+            "node": "Filter Qualified Deliverable Leads",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Filter Qualified Deliverable Leads": {
+      "main": [
+        [
+          {
+            "node": "AI Outbound Strategist Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Outbound Strategist Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Structured Sequence Parser": {
+      "ai_outputParser": [
+        [
+          {
+            "node": "AI Outbound Strategist Agent",
+            "type": "ai_outputParser",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Outbound Strategist Agent": {
+      "main": [
+        [
+          {
+            "node": "Verify AI Guardrails and Merge",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Verify AI Guardrails and Merge": {
+      "main": [
+        [
+          {
+            "node": "If AI Sequence Approved",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Log AI Dossier in Sheets",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If AI Sequence Approved": {
+      "main": [
+        [
+          {
+            "node": "Create Outreach Draft in Gmail",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Send Hot Lead Alert to Slack",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        []
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "meta": {
+    "templateCredsSetupCompleted": false
+  }
+}
