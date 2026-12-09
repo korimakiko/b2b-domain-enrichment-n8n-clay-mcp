@@ -1,6 +1,7 @@
 # LeadPulse B2B — Domain Email, DNS/DMARC, 75+ Tech-Stack & Buying-Signal Integrations
 
 [![Apify Store](https://img.shields.io/badge/Apify_Store-Live_Actor-00C853?style=for-the-badge&logo=apify)](https://apify.com/leadpulse-labs/leadpulse-b2b-enricher)
+[![Google Workspace Marketplace](https://img.shields.io/badge/Google_Sheets™-Install_Add--on-4285F4?style=for-the-badge&logo=googlesheets)](https://workspace.google.com/marketplace/app/leadpulse_b2b_for_google_sheets/606706511233)
 [![MCP Ready](https://img.shields.io/badge/AI_Agents-Apify_MCP_Ready-6366F1?style=for-the-badge)](./mcp/claude-cursor-mcp-config.json)
 [![n8n Workflows](https://img.shields.io/badge/n8n-2_Ready_Workflows-EA4B71?style=for-the-badge&logo=n8n)](./workflows/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg?style=for-the-badge)](./LICENSE)
@@ -32,6 +33,14 @@ Turn any raw list of company domains (from Google Maps, Apollo exports, director
 - **[`mcp/claude-cursor-mcp-config.json`](./mcp/claude-cursor-mcp-config.json)** — Connect LeadPulse B2B directly to **Claude Desktop**, **Cursor**, or **Windsurf** via `mcp.apify.com`.
 - **[`examples/enrich_domains.py`](./examples/enrich_domains.py)** & **[`examples/enrich_domains.mjs`](./examples/enrich_domains.mjs)** — Zero-dependency CLI scripts (`domains.txt` -> `enriched-leads.csv`).
 - **[`examples/sample-output.json`](./examples/sample-output.json)** — Full sample JSON output for `cal.com`, `allbirds.com`, and `linear.app`.
+
+---
+
+## Make.com, Zapier, LangChain & Large-Batch Webhooks
+
+- **Make.com & Zapier:** Point an **HTTP (`POST`)** module to `https://api.apify.com/v2/acts/leadpulse-labs~leadpulse-b2b-enricher/run-sync-get-dataset-items?format=json&clean=true` with `Authorization: Bearer YOUR_APIFY_API_TOKEN` and `{"domains": ["{{domain}}"]}` to enrich CRM/form leads on the fly.
+- **LangChain / LlamaIndex / Flowise:** Feed `aiMarkdownBrief` + `suggestedIcebreaker` directly into AI SDR agents, or connect via `https://mcp.apify.com/?actors=leadpulse-labs/leadpulse-b2b-enricher`.
+- **Large Batches (500–2,000 Domains):** Attach an **Apify Webhook** (`ACTOR.RUN.SUCCEEDED`) in the Actor's **Integrations** tab to push completed datasets to n8n, Make, or your backend with zero polling.
 
 ---
 
