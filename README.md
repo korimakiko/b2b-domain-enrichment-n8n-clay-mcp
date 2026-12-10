@@ -1,9 +1,9 @@
 # LeadPulse B2B — Domain Email, DNS/DMARC, 75+ Tech-Stack & Buying-Signal Integrations
 
 [![Apify Store](https://img.shields.io/badge/Apify_Store-Live_Actor-00C853?style=for-the-badge&logo=apify)](https://apify.com/leadpulse-labs/leadpulse-b2b-enricher)
-[![Google Workspace Marketplace](https://img.shields.io/badge/Google_Sheets™-Install_Add--on-4285F4?style=for-the-badge&logo=googlesheets)](https://workspace.google.com/marketplace/app/leadpulse_b2b_for_google_sheets/606706511233)
+[![Google Workspace Marketplace](https://img.shields.io/badge/Google_Sheets™-Install_Add--on-4285F4?style=for-the-badge&logo=googlesheets)](https://workspace.google.com/marketplace/app/leadpulse_domain_email_finder_b2b_leads/606706511233)
 [![MCP Ready](https://img.shields.io/badge/AI_Agents-Apify_MCP_Ready-6366F1?style=for-the-badge)](./mcp/claude-cursor-mcp-config.json)
-[![n8n Workflows](https://img.shields.io/badge/n8n-2_Ready_Workflows-EA4B71?style=for-the-badge&logo=n8n)](./workflows/)
+[![n8n Workflows](https://img.shields.io/badge/n8n_3.0-3_Ready_Workflows-EA4B71?style=for-the-badge&logo=n8n)](./workflows/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg?style=for-the-badge)](./LICENSE)
 
 Official plug-and-play **n8n workflows**, **Clay.com HTTP API recipes**, **MCP Server configs** (Claude Desktop / Cursor), and **zero-dependency Python & Node.js scripts** for **[LeadPulse B2B Enricher](https://apify.com/leadpulse-labs/leadpulse-b2b-enricher)**.
@@ -16,9 +16,9 @@ Turn any raw list of company domains (from Google Maps, Apollo exports, director
 
 | Feature | Legacy Headless Scrapers / Heavy APIs | LeadPulse B2B (`leadpulse-labs/leadpulse-b2b-enricher`) |
 | :--- | :--- | :--- |
-| **Cost per 1,000 Valid Domains** | `$60 – $150` (`$0.06–$0.15/row` in Clay) | **`$6.00 – $8.00`** (`~$0.008` all-in) |
+| **Cost per 1,000 Valid Domains** | `$60 – $150` (`$0.06–$0.15/row` in Clay) | **`$3.00 – $4.00`** (`$0.003` base + `$0.001` signals) |
 | **Dead / Parked / Invalid Domains** | Often billed credits anyway | **`$0.00` (Never billed)** |
-| **Free Monthly Tier** | Trial-locked | **~600 domains/mo free** via Apify `$5` monthly credit |
+| **Free Monthly Tier** | Trial-locked | **1,200+ domains/mo free** via Apify `$5` monthly credit (+ 5 instant zero-login scans at [leadpulselabs.com](https://leadpulselabs.com/#live-demo)) |
 | **Hidden SPA Contact Pages** | Misses JS navbars or burns Puppeteer RAM | Smart fallback probing (`/contact`, `/about`, `/pricing`, RFC 9116 `security.txt`) + Cloudflare `data-cfemail` hex decoding |
 | **DNS & Subdomain Intelligence** | Rarely included | Live `MX`, `SPF`, and `_dmarc` (`reject`/`quarantine`/`none`/`missing`) with automatic corporate apex fallback (`uk.brand.com` -> `brand.com`) |
 | **False-Positive Buying Signals** | Flags SaaS companies for "missing Shopify apps" | Classifies `ECOMMERCE_DTC` vs `B2B_SAAS_TECH` vs `LOCAL_OR_AGENCY_SERVICE` first |
@@ -27,6 +27,7 @@ Turn any raw list of company domains (from Google Maps, Apollo exports, director
 
 ## Quick Links in This Repository
 
+- **[`workflows/n8n-ai-outbound-agent-leadpulse-storepulse.json`](./workflows/n8n-ai-outbound-agent-leadpulse-storepulse.json)** — Flagship 29-node **n8n 3.0 AI Outbound SDR Agent** combining LeadPulse B2B (`$3/1k`), StorePulse Shopify/WooCommerce Spy (`$2.50/1k`), OpenAI Tools Agent, Slack alerts, and Gmail drafts.
 - **[`workflows/n8n-sync-batch-enrichment.json`](./workflows/n8n-sync-batch-enrichment.json)** — Drop-in 3-node synchronous n8n enrichment pipeline (ideal for Instantly, Smartlead, HubSpot, or Google Sheets).
 - **[`workflows/n8n-domain-to-gmail-drafts.json`](./workflows/n8n-domain-to-gmail-drafts.json)** — Async polling n8n workflow for large batches (up to 250 domains/run) that auto-creates personalized Gmail outreach drafts.
 - **[`recipes/CLAY-SETUP.md`](./recipes/CLAY-SETUP.md)** — Exact Clay.com `HTTP API` column configuration + copy-paste JSONPath output mappings (cut Clay credit spend by ~90%).
