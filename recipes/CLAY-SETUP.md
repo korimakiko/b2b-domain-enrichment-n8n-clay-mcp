@@ -1,6 +1,6 @@
 # Clay.com HTTP API Enrichment Recipe (Save ~90% on Clay Credits)
 
-Instead of spending **2–5 Clay credits (`$0.06–$0.15`) per row** to check a prospect's email infrastructure, DMARC policy, tech stack, and ad pixels, call **[LeadPulse B2B](https://apify.com/leadpulse-labs/leadpulse-b2b-enricher)** directly from a Clay **`HTTP API`** column for **`~$0.008` per valid domain** (`$0` for dead/invalid domains).
+Instead of spending **2–5 Clay credits (`$0.06–$0.15`) per row** to check a prospect's email infrastructure, DMARC policy, tech stack, and ad pixels, call **[LeadPulse B2B](https://apify.com/leadpulse-labs/leadpulse-b2b-enricher)** directly from a Clay **`HTTP API`** column for **`$0.003–$0.004` per valid domain** (`$3/1k` base, `$0` for dead/invalid domains, `1,200+` domains/month free via Apify's `$5` starter credit).
 
 ---
 
